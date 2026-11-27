@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сколько людей подпишется?</title>
+<style>
+  :root{
+    --bg:#F7F7F4; --ink:#1A1D21; --muted:#6B7280; --line:#E7E5E0; --accent:#1849D6;
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:32px;line-height:1.15;margin:0 0 32px;letter-spacing:-.02em;font-weight:800}
+  h2.label{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px}
+  section{margin-bottom:32px}
+  .prizes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.prizes{grid-template-columns:1fr}}
+  .prize{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;font-family:var(--font);transition:border-color .15s}
+  .prize:hover,.prize:focus-visible{border-color:var(--ink)}
+  .prize.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .dot{width:18px;height:18px;border-radius:99px;border:2px solid var(--muted);flex-shrink:0;margin-top:2px;position:relative}
+  .prize.active .dot{border-color:var(--accent)}
+  .prize.active .dot::after{content:"";position:absolute;inset:3px;border-radius:99px;background:var(--accent)}
+  .prize b{display:block;font-size:15px;margin-bottom:2px}
+  .prize span{font-size:13px;color:var(--muted);line-height:1.5}
+  .budget-num{font-size:32px;font-weight:800;line-height:1.1;margin:0}
+  .budget-num small{font-size:15px;font-weight:500;color:var(--muted)}
+  input[type=range]{width:100%;min-height:44px;accent-color:var(--accent);margin:8px 0 4px;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{min-width:28px;min-height:28px}
+  .quick{display:flex;flex-wrap:wrap;gap:8px 8px;margin-top:8px}
+  .quick button{font-family:var(--font);font-size:13px;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:44px;cursor:pointer}
+  .quick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin:16px 0}
+  @media(max-width:520px){.stats{grid-template-columns:1fr}}
+  .stat .k{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .stat .v{font-size:24px;font-weight:800;line-height:1.1}
+  .stat .d{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .cmp{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px}
+  .cmp h2{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+  .cmp-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:10px 0}
+  .cmp-row+.cmp-row{border-top:1px dashed var(--line)}
+  .cmp-name{font-size:13px;font-weight:700}
+  .cmp-name small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .cmp-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .cmp-bar>div{height:100%;border-radius:99px;background:var(--muted)}
+  .cmp-row.win .cmp-bar>div{background:var(--accent)}
+  .cmp-val{font-size:13px;font-weight:700;white-space:nowrap}
+  .cmp-row.win .cmp-val{color:var(--accent)}
+  .verdict{background:#fff;border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--accent);border-radius:14px;padding:16px;font-size:15px;line-height:1.55}
+  hr{border:0;border-top:1px solid var(--line);margin:32px 0 20px}
+  details{font-size:13px;color:var(--muted);line-height:1.6}
+  summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:15px;display:block;padding:12px 0;min-height:44px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;background:#fff}
+  th,td{padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;background:var(--bg)}
+  tr.cur td{font-weight:700;color:var(--ink);background:#EFF3FF}
+  .scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Сколько людей подпишется?</h1>
+
+  <section>
+    <h2 class="label">Выберите приз</h2>
+    <div class="prizes">
+      <button type="button" class="prize" id="p300" aria-pressed="false">
+        <span class="dot" aria-hidden="true"></span>
+        <span><b>300 литров</b><span>Отдадите 900 BYN за приз</span></span>
+      </button>
+      <button type="button" class="prize" id="p500" aria-pressed="true">
+        <span class="dot" aria-hidden="true"></span>
+        <span><b>500 литров</b><span>Отдадите 1 500 BYN за приз</span></span>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="label">Задайте бюджет</h2>
+    <p class="budget-num"><output id="bVal" for="budget">5 000</output> <small>BYN</small></p>
+    <input type="range" id="budget" min="1000" max="10000" step="1000" value="5000" aria-label="Бюджет на рекламу">
+    <div class="quick" id="quick" role="group" aria-label="Быстрый выбор бюджета"></div>
+  </section>
+
+  <section aria-live="polite">
+    <div class="stats">
+      <div class="stat">
+        <div class="k">Подписчиков</div>
+        <div class="v" id="sPeople">—</div>
+        <div class="d" id="sPeopleD">—</div>
+      </div>
+      <div class="stat">
+        <div class="k">Сколько стоит установка</div>
+        <div class="v" id="sPrice">—</div>
+        <div class="d" id="sPriceD">—</div>
+      </div>
+      <div class="stat">
+        <div class="k">Сколько потратите всего</div>
+        <div class="v" id="sTotal">—</div>
+        <div class="d" id="sTotalD">—</div>
+      </div>
+      <div class="stat">
+        <div class="k">Сколько сэкономите</div>
+        <div class="v" id="sSave">—</div>
+        <div class="d" id="sSaveD">—</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <h2>Сравните оба приза</h2>
+      <div class="cmp-row" id="row300">
+        <div class="cmp-name">300 л.<small id="n300">—</small></div>
+        <div class="cmp-bar"><div id="bar300"></div></div>
+        <div class="cmp-val" id="v300">—</div>
+      </div>
+      <div class="cmp-row" id="row500">
+        <div class="cmp-name">500 л.<small id="n500">—</small></div>
+        <div class="cmp-bar"><div id="bar500"></div></div>
+        <div class="cmp-val" id="v500">—</div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <hr>
+  <details>
+    <summary>Раскройте расчёт</summary>
+    <p id="detail"></p>
+    <div class="scroll"><table id="tbl">
+      <thead><tr><th scope="col">Бюджет</th><th scope="col">Людей</th><th scope="col">Всего</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p>За 1 000 BYN — около 28 000 показов. Подписывается ~3% при 300 литрах и ~4,5% при 500 литрах. Установят приложение ~60% от подписок. Курс 1$ = 3 BYN, рынок — $2,5 за подписчика. Модуль 1 000 $ в цену не входит.</p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = {bVal:$('bVal'),budget:$('budget'),quick:$('quick'),p300:$('p300'),p500:$('p500'),
+  sPeople:$('sPeople'),sPeopleD:$('sPeopleD'),sPrice:$('sPrice'),sPriceD:$('sPriceD'),
+  sTotal:$('sTotal'),sTotalD:$('sTotalD'),sSave:$('sSave'),sSaveD:$('sSaveD'),
+  row300:$('row300'),row500:$('row500'),bar300:$('bar300'),bar500:$('bar500'),
+  n300:$('n300'),n500:$('n500'),v300:$('v300'),v500:$('v500'),verdict:$('verdict'),
+  detail:$('detail'),tbody:document.querySelector('#tbl tbody')};
+let prize = '500';
+const RATE = 3, MARKET = 2.5;
+const fi = n => Math.round(n).toLocaleString('ru-RU');
+const fm2 = n => n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm1 = n => n.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+function calc(b, key){
+  const prizeCost = key==='300' ? 900 : 1500;
+  const conv = key==='300' ? 0.03 : 0.045;
+  const reach = b*28;
+  const subs = Math.round(reach*conv);
+  const inst = Math.round(subs*0.6);
+  const total = b + prizeCost;
+  const subBYN = total/subs, subUSD = subBYN/RATE;
+  const instBYN = total/inst, instUSD = instBYN/RATE;
+  const saveUSD = (MARKET-subUSD)*subs, saveBYN = saveUSD*RATE;
+  const times = MARKET/subUSD;
+  return {prizeCost,reach,subs,inst,total,subBYN,subUSD,instBYN,instUSD,saveUSD,saveBYN,times};
+}
+
+function render(){
+  const b = parseInt(el.budget.value,10);
+  el.bVal.textContent = fi(b);
+  el.p300.classList.toggle('active',prize==='300');
+  el.p500.classList.toggle('active',prize==='500');
+  el.p300.setAttribute('aria-pressed',String(prize==='300'));
+  el.p500.setAttribute('aria-pressed',String(prize==='500'));
+
+  const r300 = calc(b,'300'), r500 = calc(b,'500');
+  const r = prize==='300' ? r300 : r500;
+
+  el.sPeople.textContent = fi(r.subs);
+  el.sPeopleD.textContent = `Отдадите ${fm2(r.subBYN)} BYN за подписку`;
+  el.sPrice.textContent = `${fm2(r.instBYN)} BYN`;
+  el.sPriceD.textContent = `Установят ${fi(r.inst)} человек`;
+  el.sTotal.textContent = `${fi(r.total)} BYN`;
+  el.sTotalD.textContent = `Оплатите ${fi(b)} + ${fi(r.prizeCost)} BYN`;
+  el.sSave.textContent = `в ${fm1(r.times)}×`;
+  el.sSaveD.textContent = `Сэкономите ~${fi(r.saveBYN)} BYN`;
+
+  const win = r500.times >= r300.times ? '500' : '300';
+  const maxT = Math.max(r300.times,r500.times);
+  el.bar300.style.width = Math.max(5,r300.times/maxT*100)+'%';
+  el.bar500.style.width = Math.max(5,r500.times/maxT*100)+'%';
+  el.row300.classList.toggle('win',win==='300');
+  el.row500.classList.toggle('win',win==='500');
+  el.n300.textContent = `Подпишется ${fi(r300.subs)}`;
+  el.n500.textContent = `Подпишется ${fi(r500.subs)}`;
+  el.v300.textContent = `Платите меньше в ${fm1(r300.times)}×`;
+  el.v500.textContent = `Платите меньше в ${fm1(r500.times)}×`;
+
+  el.verdict.textContent = win==='500'
+    ? `Берите 500: +${fi(r500.subs-r300.subs)} подписчиков, доплата за приз всего 600 BYN.`
+    : `Берите 300: при этом бюджете он дешевле.`;
+
+  el.detail.textContent = `При ${fi(b)} BYN и ${prize==='300'?'300 л.':'500 л.'}: подписки ~${fi(r.subs)} по $${r.subUSD.toFixed(2)} (рынок $${MARKET}), установки ~${fi(r.inst)} по $${r.instUSD.toFixed(2)}, экономия ~$${fi(r.saveUSD)}.`;
+
+  el.tbody.innerHTML = '';
+  for(let x=1000;x<=10000;x+=1000){
+    const c = calc(x,prize);
+    const tr = document.createElement('tr');
+    if(x===b) tr.className = 'cur';
+    tr.innerHTML = `<td>${fi(x)} BYN</td><td>${fi(c.subs)}</td><td>${fi(c.total)} BYN</td>`;
+    el.tbody.appendChild(tr);
+  }
+  el.quick.querySelectorAll('button').forEach(btn=>{
+    const on = Number(btn.dataset.b)===b;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',String(on));
+  });
+}
+
+[1000,3000,5000,7000,10000].forEach(x=>{
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.textContent = fi(x); btn.dataset.b = String(x);
+  btn.setAttribute('aria-pressed','false');
+  btn.addEventListener('click',()=>{el.budget.value=String(x);render();});
+  el.quick.appendChild(btn);
+});
+el.p300.addEventListener('click',()=>{prize='300';render();});
+el.p500.addEventListener('click',()=>{prize='500';render();});
+el.budget.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
