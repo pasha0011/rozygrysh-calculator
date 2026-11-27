@@ -38,7 +38,8 @@
   .stat .v{font-size:24px;font-weight:800;line-height:1.1}
   .stat .d{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
   .cmp{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px}
-  .cmp h2{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+  .cmp h2{font-size:13px;color:var(--muted);font-weight:600;margin:0}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 6px;line-height:1.5}
   .cmp-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:10px 0}
   .cmp-row+.cmp-row{border-top:1px dashed var(--line)}
   .cmp-name{font-size:13px;font-weight:700}
@@ -111,6 +112,7 @@
     </div>
     <div class="cmp">
       <h2>Сравните оба приза</h2>
+      <p class="hint">Выгода = сколько не переплатите против обычной рекламы по $2,5 (7,50 BYN) за подписку.</p>
       <div class="cmp-row" id="row300">
         <div class="cmp-name">300 л.<small id="n300">—</small></div>
         <div class="cmp-bar"><div id="bar300"></div></div>
@@ -177,13 +179,13 @@ function render(){
   const r = prize==='300' ? r300 : r500;
 
   el.sPeople.textContent = fi(r.subs);
-  el.sPeopleD.textContent = `Отдадите ${fm2(r.subBYN)} BYN за подписку`;
+  el.sPeopleD.textContent = `Отдадите ${fm2(r.subBYN)} BYN · рынок 7,50 BYN ($2,5)`;
   el.sPrice.textContent = `${fm2(r.instBYN)} BYN`;
   el.sPriceD.textContent = `Установят ${fi(r.inst)} человек`;
   el.sTotal.textContent = `${fi(r.total)} BYN`;
   el.sTotalD.textContent = `Оплатите ${fi(b)} + ${fi(r.prizeCost)} BYN`;
   el.sSave.textContent = `в ${fm1(r.times)}×`;
-  el.sSaveD.textContent = `Сэкономите ~${fi(r.saveBYN)} BYN`;
+  el.sSaveD.textContent = `Рынок $2,5 · сэкономите ~${fi(r.saveBYN)} BYN`;
 
   const win = r500.times >= r300.times ? '500' : '300';
   const maxT = Math.max(r300.times,r500.times);
