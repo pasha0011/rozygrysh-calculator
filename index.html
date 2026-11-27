@@ -95,7 +95,7 @@
         <div class="d" id="sPeopleD">—</div>
       </div>
       <div class="stat">
-        <div class="k">Сколько стоит установка</div>
+        <div class="k">Установят приложение</div>
         <div class="v" id="sPrice">—</div>
         <div class="d" id="sPriceD">—</div>
       </div>
@@ -180,8 +180,8 @@ function render(){
 
   el.sPeople.textContent = fi(r.subs);
   el.sPeopleD.textContent = `Отдадите ${fm2(r.subBYN)} BYN · рынок 7,50 BYN ($2,5)`;
-  el.sPrice.textContent = `${fm2(r.instBYN)} BYN`;
-  el.sPriceD.textContent = `Установят ${fi(r.inst)} человек`;
+  el.sPrice.textContent = fi(r.inst);
+  el.sPriceD.textContent = `по ${fm2(r.instBYN)} BYN · модуль 1 000 $ отдельно`;
   el.sTotal.textContent = `${fi(r.total)} BYN`;
   el.sTotalD.textContent = `Оплатите ${fi(b)} + ${fi(r.prizeCost)} BYN`;
   el.sSave.textContent = `в ${fm1(r.times)}×`;
